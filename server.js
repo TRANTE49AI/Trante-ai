@@ -1,42 +1,33 @@
-import "dotenv/config";
-import express from "express";
-import cors from "cors";
-import OpenAI from "openai";
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import OpenAI from 'openai';
 
 const app = express();
-app.use(cors());
-app.use(express.json({ limit: "1mb" }));
+app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
+app.use(express.json({ limit: '1mb' }));
 
-const port = Number(process.env.PORT || 8080);
-const apiKey = process.env.OPENAI_API_KEY;
-const client = apiKey ? new OpenAI({ apiKey }) : null;
+app.get('/health', (_req, res) => res.json({ ok: true, service: 'TRANTE AI' }));
 
-app.get("/health", (_req, res) => res.json({ ok: true, service: "TRANTE AI" }));
-
-app.post("/api/prompt-engineer", async (req, res) => {
+app.post('/api/prompt-engineer', async (req, res) => {
   try {
-    const idea = typeof req.body?.idea === "string" ? req.body.idea.trim() : "";
-    const language = req.body?.language === "en" ? "English" : "Arabic";
-    if (!idea || idea.length > 4000) {
-      return res.status(400).json({ error: "اكتب فكرة من 1 إلى 4000 حرف." });
+    const prompt = String(req.body?.prompt || '').trim();
+    if (!prompt) return res.status(400).json({ error: 'يرجى كتابة وصف الفكرة أولاً.' });
+    if (!process.env.OPENAI_API_KEY) {
+      return res.status(503).json({ error: 'الخادم غير مجهز بمفتاح OpenAI API.' });
     }
-    if (!client) return res.status(503).json({ error: "الخادم يحتاج إعداد OPENAI_API_KEY." });
-
+    const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
     const response = await client.responses.create({
-      model: process.env.OPENAI_TEXT_MODEL || "gpt-6.3-astra",
-      instructions: `You are TRANTE AI Prompt Engineer, an expert creative prompt writer.
-Return a polished, detailed, ready-to-use image-generation prompt in ${language}.
-Structure it with subject, composition, lighting, style, camera/render details, and negative constraints.
-Do not claim an image has been generated.`,
-      input: idea
+      model: process.env.OPENAI_MODEL || 'gpt-6.3-astra',
+      instructions: 'أنت مهندس برومبتات إبداعي في TRANTE AI. حسّن طلب المستخدم إلى برومبت واضح ومفصل واحترافي. أجب باللغة العربية ما لم يطلب المستخدم لغة أخرى.',
+      input: prompt,
     });
-    res.json({ prompt: response.output_text || "" });
+    res.json({ result: response.output_text || 'لم يتم إنشاء نتيجة نصية.' });
   } catch (error) {
-    console.error("Prompt endpoint failed:", error?.message || "unknown error");
-    res.status(500).json({ error: "تعذر تنفيذ الطلب حالياً. تحقق من إعداد الخادم وحاول مجدداً." });
+    console.error('Prompt engineering request failed:', error?.message || error);
+    res.status(500).json({ error: 'حدث خطأ أثناء معالجة الطلب. حاول لاحقاً.' });
   }
 });
 
-app.listen(port, "0.0.0.0", () => {
-  console.log(`TRANTE AI backend listening on ${port}`);
-});
+const port = Number(process.env.PORT || 8080);
+app.listen(port, () => console.log(`TRANTE AI backend listening on ${port}`));

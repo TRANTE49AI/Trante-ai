@@ -1,42 +1,23 @@
 # TRANTE AI
-
 TRANTE AI — IMAGINE · DESIGN · CREATE
 
-Flutter Android app + Node.js backend. OpenAI API keys stay on the server.
+Starter project: Flutter Android app + Node.js backend. The OpenAI API key stays on the server.
 
-## Included
-- Flutter Arabic-first creative studio home screen
-- Prompt Engineer screen powered by the backend
-- Node.js/Express backend using the OpenAI Responses API
-- Environment-based API key configuration
-- Basic GitHub Actions Android build workflow
+## Project structure
+- `app/`: Flutter Android client (Arabic RTL starter UI)
+- `backend/`: Node.js/Express API using the OpenAI Responses API
+- `.github/workflows/android.yml`: GitHub Actions APK build workflow
 
-## Requirements
-- Flutter stable SDK
-- Node.js 20+
-- OpenAI API key with API billing enabled
+## Backend setup
+1. Use Node.js 20 or newer.
+2. Copy `backend/.env.example` to `backend/.env`.
+3. Set `OPENAI_API_KEY` in the server environment. Never commit `.env`.
+4. Run `npm install` then `npm run dev`.
 
-## Run backend
-```bash
-cd backend
-cp .env.example .env
-# Add OPENAI_API_KEY to backend/.env
-npm install
-npm run dev
-```
+## Flutter setup
+Run `flutter pub get` and `flutter run` inside `app/`.
+For a physical Android phone, set `apiBaseUrl` in `app/lib/config.dart` to your deployed HTTPS backend URL.
+The default `10.0.2.2` address is for the Android emulator only.
 
-## Run Flutter app
-```bash
-cd app
-flutter pub get
-flutter run
-```
-
-For Android emulator, the app uses `http://10.0.2.2:8080`.
-For a physical phone, change `apiBaseUrl` in `app/lib/config.dart` to your server's HTTPS URL.
-
-## Security
-Never put OPENAI_API_KEY in Flutter, GitHub source, screenshots, or chat.
-Deploy the backend with HTTPS and configure the key as a server environment variable.
-This starter is not production-ready: add authentication, rate limits, quotas, logging controls,
-and abuse prevention before public release.
+## Security and release
+This is a starter, not a production-ready public service. Before public launch add authentication, rate limits, quotas, monitoring, privacy controls, and secure HTTPS hosting. Do not place API keys in Flutter code, APK assets, GitHub, screenshots, or chat.
