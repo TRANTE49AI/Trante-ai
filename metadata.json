@@ -1,0 +1,6 @@
+{
+  "name": "TRANTE AI",
+  "description": "TRANTE AI — IMAGINE · DESIGN · CREATE. Arabic RTL creative studio with AI prompt engineering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
